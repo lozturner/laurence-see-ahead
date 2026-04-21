@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>See Ahead — Map v2</title>
+
+<!-- Cytoscape: pan/zoom/layout built in, no extra deps -->
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.1/dist/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+
+<style>
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+/* ── Tokens ── */
+:root {
+  --bg:       #0b0d14;
+  --surface:  #13161f;
+  --surface2: #1c2030;
+  --border:   #252a3a;
+  --border2:  #323a52;
+  --text:     #dde1f0;
+  --muted:    #6b739a;
+  --dim:      #3a4060;
+
+  --purple: #7c6af7;
+  --blue:   #3b9eed;
+  --green:  #27c98f;
+  --red:    #e05c5c;
+  --orange: #e8834a;
+  --amber:  #e8c24a;
+  --pink:   #e0569e;
+  --teal:   #2ec4c4;
+  --grey:   #4a5270;
+
+  --radius: 12px;
+  --header: 56px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ── */
+header {
+  height: var(--header);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--purple);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+
+/* Tab group */
+.tab-group {
+  display: flex;
+  gap: 2px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+}
+
+.tab {
+  padding: 6px 16px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: all 0.18s;
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+}
+
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--purple); color: #fff; box-shadow: 0 2px 8px rgba(124,106,247,0.35); }
+
+/* Spacer */
+.spacer { flex: 1; }
+
+/* Control group */
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover { border-color: var(--border2); color: #fff; background: var(--border); }
+.btn.accent { background: var(--purple); border-color: var(--purple); color: #fff; }
+.btn.accent:hover { background: #8d7cf9; border-color: #8d7cf9; }
+.btn.icon { padding: 6px 9px; }
+
+.step-counter {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 46px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+/* ── Canvas ── */
+#cy {
+  flex: 1;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(124,106,247,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(59,158,237,0.04) 0%, transparent 50%);
+}
+
+/* ── Loader overlay ── */
+#loader {
+  position: fixed;
+  inset: var(--header) 0 0 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  z-index: 10;
+  transition: opacity 0.4s;
+}
+
+#loader.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ring {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--purple);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loader-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+}
+
+/* ── Hint bar ── */
+#hints {
+  position: fixed;
+  bottom: 16px;
+  left: 20px;
+  font-size: 11px;
+  color: var(--dim);
+  line-height: 1.8;
+  pointer-events: none;
+  z-index: 5;
+}
+
+kbd {
+  font-family: monospace;
+  font-size: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--muted);
+}
+
+/* ── Node tooltip ── */
+#tooltip {
+  position: fixed;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  max-width: 280px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s, transform 0.15s;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+#tooltip.show { opacity: 1; transform: translateY(0); }
+#tooltip strong { display: block; font-size: 13px; margin-bottom: 4px; color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    🔮 See Ahead
+    <span class="brand-badge">v2</span>
+  </div>
+
+  <div class="tab-group">
+    <button class="tab active" data-view="journey">Journey</button>
+    <button class="tab" data-view="foresight">Foresight Map</button>
+    <button class="tab" data-view="rooms">The Rooms</button>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="ctrl-group">
+    <button class="btn icon" id="btn-prev" title="Previous node (←)">◀</button>
+    <span class="step-counter" id="step-counter">— / —</span>
+    <button class="btn icon" id="btn-next" title="Next node (→)">▶</button>
+
+    <div class="sep"></div>
+
+    <button class="btn accent" id="btn-replay" title="Replay animation (R)">↺ Replay</button>
+
+    <div class="sep"></div>
+
+    <button class="btn icon" id="btn-zoomin"  title="Zoom in (+)">＋</button>
+    <button class="btn icon" id="btn-zoomout" title="Zoom out (−)">－</button>
+    <button class="btn icon" id="btn-fit"     title="Fit to screen (0)">⛶</button>
+
+    <div class="sep"></div>
+
+    <button class="btn" id="btn-save" title="Save as PNG (S)">⬇ PNG</button>
+  </div>
+</header>
+
+<div id="cy"></div>
+
+<div id="loader">
+  <div class="ring"></div>
+  <div class="loader-text">Building map…</div>
+</div>
+
+<div id="hints">
+  🖱 Drag to pan &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp;
+  <kbd>←</kbd> <kbd>→</kbd> step through &nbsp;·&nbsp;
+  <kbd>R</kbd> replay &nbsp;·&nbsp;
+  <kbd>0</kbd> fit &nbsp;·&nbsp;
+  <kbd>S</kbd> save PNG &nbsp;·&nbsp;
+  click any node for detail
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+// Register dagre layout
+cytoscape.use(cytoscapeDagre);
+
+// ── Colour palette ──────────────────────────────────────────────────────────
+const C = {
+  purple: '#7c6af7', blue:  '#3b9eed', green: '#27c98f',
+  red:    '#e05c5c', orange:'#e8834a', amber: '#e8c24a',
+  pink:   '#e0569e', teal:  '#2ec4c4', grey:  '#4a5270',
+  dark:   '#1c2030', bg:    '#0b0d14',
+};
+
+// ── View data ───────────────────────────────────────────────────────────────
+
+const VIEWS = {
+
+  // ── Journey: what happened in this conversation, step by step ──
+  journey: {
+    layout: { name:'dagre', rankDir:'TB', nodeSep:60, rankSep:80, edgeSep:20, padding:40 },
+    nodes: [
+      { id:'S1',  label:'🗣️  Step 1\nThe Problem Stated\n"You can\'t see ahead of yourself."', color:C.purple, tip:'The whole project starts here. Laurence stated the core problem with one sentence.' },
+      { id:'S2',  label:'🧠  Step 2\nFirst Interpretation\nPhilosophical foresight map built', color:C.grey,   tip:'Initial take: build a universal if-then-that mermaid diagram. Philosophical but too abstract.' },
+      { id:'S3',  label:'🔄  Step 3\nCourse Corrected\nMermaid = means, not solution',         color:C.orange, tip:'Laurence clarified: the mermaid is just the intermediate step. The real goal is an AI tool ecosystem.' },
+      { id:'S4',  label:'📋  Step 4\nContext Gathered\nAutism · ADHD · Dyslexia confirmed',    color:C.blue,   tip:'All four ADHD tax zones. All four autism patterns. Family court, children, business, daily ops — all live.' },
+      { id:'S5',  label:'🏛️  Step 5\nVision Locked\n5 rooms confirmed by Laurence',            color:C.purple, tip:'Situation Room · Role-Playing Room · Memory Palace · Suggestion Engine · Emergency Mode' },
+      { id:'S6',  label:'📄  Step 6\nVision Document\nsee-ahead-vision.md written',             color:C.green,  tip:'Each room: when to go there, what it does, what it looks like, why it exists, academic framework.' },
+      { id:'S7',  label:'🤖  Step 7\nEmergency Bot Built\nTelegram · Claude API · Logging',    color:C.pink,   tip:'bot.py + system-prompt.md + situation files. One move. Three sentences. Logs every interaction.' },
+      { id:'S8',  label:'🖥️  Step 8\nSetup Form Built\nInteractive form · Auto-saves files',   color:C.amber,  tip:'HTML form at localhost:7331. Bot Config tab + Situations tab + How to Run tab.' },
+      { id:'S9',  label:'📝  Step 9\nTLDR Written\nDyslexia-friendly summary',                 color:C.teal,   tip:'Short sentences. Bold key points. Colour-coded rooms. Lives in situations/ for the bot to read.' },
+      { id:'S10', label:'🗺️  Step 10\nThis Map\nCytoscape · Animated · Pannable',             color:C.purple, tip:'v2 refactor. Switched from mermaid to Cytoscape.js — pan/zoom built in, layout native, no 404s.' },
+      { id:'S11', label:'🎯  Step 11\n/tldr Skill\nWorks on any future conversation',          color:C.green,  tip:'Saved to ~/.claude/commands/tldr.md. Type /tldr in any Claude Code session to get this output.' },
+    ],
+    edges: [
+      {s:'S1',t:'S2'},{s:'S2',t:'S3'},{s:'S3',t:'S4'},{s:'S4',t:'S5'},
+      {s:'S5',t:'S6'},{s:'S6',t:'S7'},{s:'S7',t:'S8'},{s:'S8',t:'S9'},
+      {s:'S9',t:'S10'},{s:'S10',t:'S11'},
+    ],
+  },
+
+  // ── Foresight: condensed if-then map across domains ──
+  foresight: {
+    layout: { name:'dagre', rankDir:'TB', nodeSep:50, rankSep:70, padding:40 },
+    nodes: [
+      { id:'ROOT', label:'🔮  A Situation Arises\nYou Must Decide',    color:C.purple, tip:'Every domain of life produces moments where you must choose. This map traces where each choice leads.' },
+      { id:'P',    label:'🔴  Personal\nReact or pause?',              color:C.orange, tip:'When a strong emotion hits. The impulse to react is fast. The choice to pause is harder but compounds better.' },
+      { id:'B',    label:'🔵  Business\nAct fast or map first?',       color:C.blue,   tip:'High stakes, incomplete information. Speed without foresight produces costly reversals.' },
+      { id:'R',    label:'🟢  Relational\nAssume or ask?',             color:C.green,  tip:'When someone\'s behaviour confuses or hurts. The story your brain fills in is usually wrong.' },
+      { id:'M',    label:'🟣  Meta\nBuild a map?',                     color:C.purple, tip:'The act of mapping consequences IS the foresight. The map eventually dissolves into the mapmaker.' },
+      { id:'PB',   label:'Pattern locks in\nDefensiveness',            color:C.red,    tip:'React on impulse → other person responds to tone not point → conversation becomes about the reaction → original issue buried.' },
+      { id:'PG',   label:'Trust builds\nDepth grows',                  color:C.green,  tip:'Pause → feel discomfort without acting → notice trigger → separate feeling from fact → choose response.' },
+      { id:'BB',   label:'Expensive reversals\nSunk cost spiral',      color:C.red,    tip:'Act on incomplete info → early signals misread as validation → sunk cost → team optimises wrong metric.' },
+      { id:'BG',   label:'Foresight compounds\nAdaptive team',         color:C.green,  tip:'Map outcomes first → identify multiple futures → design reversible moves → pivots are small adjustments.' },
+      { id:'RB',   label:'Self-fulfilling prophecy\nRelationship lost',color:C.red,    tip:'Assume intent → treat story as fact → behaviour shifts → they sense it → they withdraw → assumption confirmed.' },
+      { id:'RG',   label:'Immunity to misunderstanding\nDepth',        color:C.green,  tip:'Ask with curiosity → they explain their actual experience → gap between your story and reality visible.' },
+      { id:'MU',   label:'Patterns visible',  color:C.purple, tip:'Externalising decision-making reveals patterns hidden inside your head.' },
+      { id:'MI',   label:'Map internalised',  color:C.purple, tip:'You stop needing the map. The map becomes intuition.' },
+      { id:'ML',   label:'You become the map\nYou can see ahead',      color:C.purple, tip:'The map dissolves into the mapmaker. You can\'t see ahead of yourself — until you can.' },
+    ],
+    edges: [
+      {s:'ROOT',t:'P'},{s:'ROOT',t:'B'},{s:'ROOT',t:'R'},{s:'ROOT',t:'M'},
+      {s:'P',t:'PB',label:'React'},{s:'P',t:'PG',label:'Pause'},
+      {s:'B',t:'BB',label:'Act fast'},{s:'B',t:'BG',label:'Map first'},
+      {s:'R',t:'RB',label:'Assume'},{s:'R',t:'RG',label:'Ask'},
+      {s:'M',t:'MU'},{s:'MU',t:'MI'},{s:'MI',t:'ML'},
+      {s:'ML',t:'ROOT',label:'loop closes',style:'dashed'},
+    ],
+  },
+
+  // ── Rooms: left-to-right, you → each room → what you get ──
+  rooms: {
+    layout: { name:'dagre', rankDir:'LR', nodeSep:50, rankSep:90, padding:40 },
+    nodes: [
+      { id:'YOU',  label:'👤  You\nRight now',                                                    color:C.purple, tip:'You. Neurology: autism + ADHD + dyslexia. Under pressure, under-resourced, over-responsible.' },
+      { id:'SR',   label:'🟠  Situation Room\nSomething big is coming\nMap every future',         color:C.orange, tip:'Colour-coded consequence tree. Red = you lose. Green = you gain. Amber = depends. Shows your leverage.' },
+      { id:'RP',   label:'🟡  Role-Playing Room\nAbout to face someone difficult\nPractise first',color:C.amber,  tip:'Simulates the person. Flags when you\'re giving ground. Gives you exact lines. Debrief after.' },
+      { id:'MP',   label:'🟢  Memory Palace\nLife feels scattered\nWalk through it',              color:C.green,  tip:'3D spatial map. Glowing = needs attention. Faded = handled. Updates from calendar and bots.' },
+      { id:'SE',   label:'🔵  Suggestion Engine\nStuck deciding\nCompare options',                color:C.blue,   tip:'3–5 alternatives. Cascading outcomes. Confidence bar. Merge options. Know which path uses your strengths.' },
+      { id:'EM',   label:'🔴  Emergency Mode\nRight NOW\nOne move. Exact words.',                  color:C.red,    tip:'Telegram bot. One move. Three sentences. Already knows your situations. Pre-loaded entitlements.' },
+      { id:'BG',   label:'⚙️  Background Layer\nRuns without you\nBots · Calendar · Messenger',  color:C.grey,   tip:'Telegram bots watch your channels. Calendar feeds Memory Palace. Bots do the googling you can\'t get to.' },
+    ],
+    edges: [
+      {s:'YOU',t:'SR', label:'big thing coming'},
+      {s:'YOU',t:'RP', label:'difficult person'},
+      {s:'YOU',t:'MP', label:'life scattered'},
+      {s:'YOU',t:'SE', label:'stuck deciding'},
+      {s:'YOU',t:'EM', label:'RIGHT NOW'},
+      {s:'SR', t:'RP', label:'scenarios feed rehearsal'},
+      {s:'RP', t:'MP', label:'rehearsals build memory'},
+      {s:'MP', t:'SE', label:'palace informs options'},
+      {s:'SE', t:'EM', label:'best option feeds action'},
+      {s:'EM', t:'SR', label:'post-incident replay', style:'dashed'},
+      {s:'BG', t:'MP', label:'auto-updates'},
+      {s:'BG', t:'EM', label:'pre-loads context'},
+    ],
+  },
+};
+
+// ── Cytoscape style ─────────────────────────────────────────────────────────
+
+function buildStyle() {
+  return [
+    {
+      selector: 'node',
+      style: {
+        'shape': 'round-rectangle',
+        'background-color': 'data(color)',
+        'background-opacity': 0.15,
+        'border-color': 'data(color)',
+        'border-width': 2,
+        'label': 'data(label)',
+        'color': '#dde1f0',
+        'font-family': "'Segoe UI', system-ui, sans-serif",
+        'font-size': 12,
+        'font-weight': 600,
+        'text-wrap': 'wrap',
+        'text-max-width': 180,
+        'text-valign': 'center',
+        'text-halign': 'center',
+        'text-justification': 'center',
+        'padding': 18,
+        'width': 'label',
+        'height': 'label',
+        'min-width': 140,
+        'min-height': 60,
+        'transition-property': 'opacity, border-width, background-opacity, border-color',
+        'transition-duration': '0.25s',
+      }
+    },
+    {
+      selector: 'node:selected',
+      style: {
+        'border-width': 3,
+        'background-opacity': 0.3,
+        'border-color': '#fff',
+      }
+    },
+    {
+      selector: 'node.highlighted',
+      style: {
+        'border-width': 3,
+        'background-opacity': 0.35,
+        'border-color': '#fff',
+        'z-index': 999,
+      }
+    },
+    {
+      selector: 'node.dimmed',
+      style: {
+        'opacity': 0.25,
+      }
+    },
+    {
+      selector: 'edge',
+      style: {
+        'width': 2,
+        'line-color': '#323a52',
+        'target-arrow-color': '#323a52',
+        'target-arrow-shape': 'triangle',
+        'curve-style': 'bezier',
+        'label': 'data(label)',
+        'font-size': 10,
+        'font-family': "'Segoe UI', system-ui, sans-serif",
+        'color': '#6b739a',
+        'text-background-color': '#0b0d14',
+        'text-background-opacity': 1,
+        'text-background-padding': 3,
+        'text-border-opacity': 0,
+        'transition-property': 'opacity, line-color, target-arrow-color',
+        'transition-duration': '0.25s',
+      }
+    },
+    {
+      selector: 'edge[style="dashed"]',
+      style: {
+        'line-style': 'dashed',
+        'line-dash-pattern': [6, 4],
+        'line-color': '#7c6af7',
+        'target-arrow-color': '#7c6af7',
+        'color': '#7c6af7',
+      }
+    },
+    {
+      selector: 'edge.dimmed',
+      style: { 'opacity': 0.1 }
+    },
+  ];
+}
+
+// ── State ───────────────────────────────────────────────────────────────────
+
+let cy = null;
+let currentView = 'journey';
+let stepIndex = -1;   // -1 = all visible
+let nodeOrder = [];
+let animTimer = null;
+
+// ── Build graph ─────────────────────────────────────────────────────────────
+
+function buildElements(viewKey) {
+  const view = VIEWS[viewKey];
+  const elements = [];
+
+  view.nodes.forEach(n => {
+    elements.push({
+      group: 'nodes',
+      data: { id: n.id, label: n.label, color: n.color, tip: n.tip || '' },
+    });
+  });
+
+  view.edges.forEach((e, i) => {
+    elements.push({
+      group: 'edges',
+      data: {
+        id: `e${i}`,
+        source: e.s,
+        target: e.t,
+        label: e.label || '',
+        style: e.style || 'solid',
+      }
+    });
+  });
+
+  return elements;
+}
+
+function showLoader() { document.getElementById('loader').classList.remove('hide'); }
+function hideLoader() { document.getElementById('loader').classList.add('hide'); }
+
+function loadView(viewKey) {
+  showLoader();
+  stepIndex = -1;
+
+  if (cy) {
+    cy.destroy();
+    cy = null;
+  }
+
+  const view = VIEWS[viewKey];
+
+  cy = cytoscape({
+    container: document.getElementById('cy'),
+    elements: buildElements(viewKey),
+    style: buildStyle(),
+    minZoom: 0.1,
+    maxZoom: 5,
+    wheelSensitivity: 0.25,
+    boxSelectionEnabled: false,
+    autounselectify: false,
+    userZoomingEnabled: true,
+    userPanningEnabled: true,
+  });
+
+  const layout = cy.layout({ ...view.layout, animate: false });
+  layout.run();
+
+  // Tooltip
+  cy.on('mouseover', 'node', function(e) {
+    const node = e.target;
+    const tip = node.data('tip');
+    if (!tip) return;
+    const pos = e.renderedPosition || { x: 0, y: 0 };
+    const tt = document.getElementById('tooltip');
+    tt.innerHTML = `<strong>${node.data('label').split('\n')[0]}</strong>${tip}`;
+    const rect = document.getElementById('cy').getBoundingClientRect();
+    tt.style.left = Math.min(rect.left + pos.x + 16, window.innerWidth - 300) + 'px';
+    tt.style.top  = Math.min(rect.top  + pos.y + 16, window.innerHeight - 120) + 'px';
+    tt.classList.add('show');
+  });
+
+  cy.on('mouseout', 'node', () => {
+    document.getElementById('tooltip').classList.remove('show');
+  });
+
+  cy.on('tap', 'node', function(e) {
+    const idx = nodeOrder.indexOf(e.target.id());
+    if (idx >= 0) { stepIndex = idx; applyStep(); }
+  });
+
+  // Store node order for stepping
+  nodeOrder = cy.nodes().map(n => n.id());
+  updateCounter();
+
+  // Animate in after layout
+  setTimeout(() => {
+    animateIn(() => {
+      hideLoader();
+    });
+  }, 80);
+}
+
+// ── Entrance animation ──────────────────────────────────────────────────────
+
+function animateIn(done) {
+  if (animTimer) clearTimeout(animTimer);
+
+  const nodes = cy.nodes();
+  const edges = cy.edges();
+
+  // All invisible to start
+  nodes.style('opacity', 0);
+  edges.style('opacity', 0);
+
+  let i = 0;
+  function showNext() {
+    if (i >= nodes.length) {
+      // Then show edges
+      edges.animate({ style: { opacity: 1 }, duration: 400, easing: 'ease-in-out' });
+      if (done) setTimeout(done, 400);
+      return;
+    }
+    nodes[i].animate({
+      style: { opacity: 1 },
+      duration: 300,
+      easing: 'ease-out',
+    });
+    i++;
+    animTimer = setTimeout(showNext, 80);
+  }
+
+  showNext();
+  cy.fit(undefined, 60);
+}
+
+// ── Step navigation ─────────────────────────────────────────────────────────
+
+function applyStep() {
+  if (!cy) return;
+  const nodes = cy.nodes();
+  const edges = cy.edges();
+
+  if (stepIndex < 0) {
+    // All visible, no highlight
+    nodes.removeClass('highlighted dimmed');
+    edges.removeClass('dimmed');
+  } else {
+    const activeId = nodeOrder[stepIndex];
+    nodes.forEach(n => {
+      if (n.id() === activeId) {
+        n.removeClass('dimmed').addClass('highlighted');
+      } else if (nodeOrder.indexOf(n.id()) < stepIndex) {
+        n.removeClass('highlighted dimmed');
+      } else {
+        n.removeClass('highlighted').addClass('dimmed');
+      }
+    });
+    edges.addClass('dimmed');
+
+    // Pan to the active node
+    cy.animate({
+      center: { eles: cy.getElementById(activeId) },
+      duration: 300,
+      easing: 'ease-in-out',
+    });
+  }
+
+  updateCounter();
+}
+
+function stepForward() {
+  stepIndex = Math.min(stepIndex + 1, nodeOrder.length - 1);
+  applyStep();
+}
+
+function stepBack() {
+  stepIndex = Math.max(stepIndex - 1, -1);
+  applyStep();
+}
+
+function updateCounter() {
+  const el = document.getElementById('step-counter');
+  if (!cy) { el.textContent = '— / —'; return; }
+  el.textContent = stepIndex < 0
+    ? `— / ${nodeOrder.length}`
+    : `${stepIndex + 1} / ${nodeOrder.length}`;
+}
+
+function replay() {
+  stepIndex = -1;
+  showLoader();
+  setTimeout(() => {
+    if (!cy) return;
+    animateIn(() => hideLoader());
+    cy.nodes().removeClass('highlighted dimmed');
+    cy.edges().removeClass('dimmed');
+    updateCounter();
+  }, 50);
+}
+
+// ── Tab switching ───────────────────────────────────────────────────────────
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentView = btn.dataset.view;
+    loadView(currentView);
+  });
+});
+
+// ── Controls ────────────────────────────────────────────────────────────────
+
+document.getElementById('btn-prev').addEventListener('click', stepBack);
+document.getElementById('btn-next').addEventListener('click', stepForward);
+document.getElementById('btn-replay').addEventListener('click', replay);
+document.getElementById('btn-zoomin').addEventListener('click',  () => cy && cy.zoom({ level: cy.zoom() * 1.3, renderedPosition: { x: cy.width()/2, y: cy.height()/2 } }));
+document.getElementById('btn-zoomout').addEventListener('click', () => cy && cy.zoom({ level: cy.zoom() / 1.3, renderedPosition: { x: cy.width()/2, y: cy.height()/2 } }));
+document.getElementById('btn-fit').addEventListener('click', () => cy && cy.fit(undefined, 60));
+
+document.getElementById('btn-save').addEventListener('click', () => {
+  if (!cy) return;
+  const png = cy.png({ full: true, scale: 2, bg: '#0b0d14' });
+  const a = document.createElement('a');
+  a.href = png;
+  a.download = `see-ahead-${currentView}.png`;
+  a.click();
+});
+
+// ── Keyboard shortcuts ───────────────────────────────────────────────────────
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  switch(e.key) {
+    case 'ArrowRight': case 'ArrowDown': e.preventDefault(); stepForward(); break;
+    case 'ArrowLeft':  case 'ArrowUp':   e.preventDefault(); stepBack();    break;
+    case 'r': case 'R': replay(); break;
+    case '0': cy && cy.fit(undefined, 60); break;
+    case '+': case '=': cy && cy.zoom({ level: cy.zoom() * 1.3, renderedPosition: { x: cy.width()/2, y: cy.height()/2 } }); break;
+    case '-': cy && cy.zoom({ level: cy.zoom() / 1.3, renderedPosition: { x: cy.width()/2, y: cy.height()/2 } }); break;
+    case 's': case 'S': document.getElementById('btn-save').click(); break;
+  }
+});
+
+// ── Boot ─────────────────────────────────────────────────────────────────────
+
+loadView('journey');
+</script>
+</body>
+</html>

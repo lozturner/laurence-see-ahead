@@ -1,0 +1,218 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#2d3436', 'primaryTextColor': '#dfe6e9', 'primaryBorderColor': '#636e72', 'lineColor': '#74b9ff', 'secondaryColor': '#0984e3', 'tertiaryColor': '#00b894'}}}%%
+
+flowchart TD
+    %% ═══════════════════════════════════════════════════════
+    %% "You Can't See Ahead of Yourself" — Foresight Map
+    %% A decision-consequence engine across all domains
+    %% ═══════════════════════════════════════════════════════
+
+    ROOT{{"🔮 A Situation Arises — You Must Decide"}}
+
+    ROOT --> PERSONAL
+    ROOT --> BUSINESS
+    ROOT --> RELATIONAL
+    ROOT --> PHILOSOPHICAL
+    ROOT --> CREATIVE
+    ROOT --> HEALTH
+    ROOT --> META
+
+    %% ═══════════════════════════════════════════════════════
+    %% PERSONAL / BEHAVIORAL
+    %% ═══════════════════════════════════════════════════════
+    subgraph PERSONAL_DOMAIN ["Personal / Behavioral"]
+        direction TB
+        PERSONAL{"If a strong emotion hits you —\ndo you react or pause?"}
+
+        PERSONAL -->|React on impulse| P_IMPULSE["Then: words/actions\nleave your body unfiltered"]
+        P_IMPULSE --> P_IMP2["Then that: the other person\nresponds to your tone, not your point"]
+        P_IMP2 --> P_IMP3["Then that: the conversation\nbecomes about the reaction"]
+        P_IMP3 --> P_IMP4["Then that: the original issue\ngets buried under conflict"]
+        P_IMP4 --> P_IMP5["Then that: resentment builds\non both sides"]
+        P_IMP5 --> P_IMP6["Then that: future interactions\nstart from a place of defensiveness"]
+        P_IMP6 --> P_IMP7(("Pattern locks in:\nyou stop seeing the person,\nyou only see the threat"))
+
+        PERSONAL -->|Pause and reflect| P_PAUSE["Then: you feel the discomfort\nbut don't act on it yet"]
+        P_PAUSE --> P_PAU2["Then that: you notice what\ntriggered the reaction"]
+        P_PAU2 --> P_PAU3["Then that: you separate\nthe feeling from the facts"]
+        P_PAU3 --> P_PAU4["Then that: you choose a response\ninstead of being chosen by one"]
+        P_PAU4 --> P_PAU5["Then that: the other person\nreceives clarity instead of heat"]
+        P_PAU5 --> P_PAU6["Then that: trust builds —\nthey learn you're safe to disagree with"]
+        P_PAU6 --> P_PAU7(("Pattern shifts:\ndifficult conversations become\nopportunities for depth"))
+    end
+
+    %% ═══════════════════════════════════════════════════════
+    %% BUSINESS / STRATEGIC
+    %% ═══════════════════════════════════════════════════════
+    subgraph BUSINESS_DOMAIN ["Business / Strategic"]
+        direction TB
+        BUSINESS{"If a decision has high stakes\nand incomplete information —\ndo you act fast or map first?"}
+
+        BUSINESS -->|Act on incomplete info| B_FAST["Then: you move quickly\nand commit resources"]
+        B_FAST --> B_FAST2["Then that: early signals\nget misread as validation"]
+        B_FAST2 --> B_FAST3["Then that: sunk cost kicks in —\ntoo invested to question the path"]
+        B_FAST3 --> B_FAST4["Then that: the team optimizes\nfor the wrong metric"]
+        B_FAST4 --> B_FAST5["Then that: course correction\nbecomes a political problem,\nnot just a technical one"]
+        B_FAST5 --> B_FAST6["Then that: the real opportunity\npasses while you're unwinding\nthe wrong bet"]
+        B_FAST6 --> B_FAST7(("Cycle: speed without foresight\nproduces expensive reversals"))
+
+        BUSINESS -->|Map outcomes first| B_MAP["Then: you invest time upfront\nto trace consequences"]
+        B_MAP --> B_MAP2["Then that: you identify\n2-3 futures, not just one"]
+        B_MAP2 --> B_MAP3["Then that: you design\nreversible first moves"]
+        B_MAP3 --> B_MAP4["Then that: early data\ntells you which future is emerging"]
+        B_MAP4 --> B_MAP5["Then that: pivots are small\nadjustments, not full retreats"]
+        B_MAP5 --> B_MAP6["Then that: the team builds\nconfidence in the process,\nnot just the plan"]
+        B_MAP6 --> B_MAP7(("Cycle: foresight compounds —\neach mapped decision trains\nbetter pattern recognition"))
+    end
+
+    %% ═══════════════════════════════════════════════════════
+    %% RELATIONAL
+    %% ═══════════════════════════════════════════════════════
+    subgraph RELATIONAL_DOMAIN ["Relational"]
+        direction TB
+        RELATIONAL{"If someone's behavior\nconfuses or hurts you —\ndo you assume or ask?"}
+
+        RELATIONAL -->|Assume their intent| R_ASSUME["Then: your brain fills the gap\nwith a story that fits your fear"]
+        R_ASSUME --> R_ASS2["Then that: you treat\nthe story as fact"]
+        R_ASS2 --> R_ASS3["Then that: your behavior\nshifts — guarded, cold, testing"]
+        R_ASS3 --> R_ASS4["Then that: they sense the shift\nbut don't know why"]
+        R_ASS4 --> R_ASS5["Then that: they withdraw\nor match your energy"]
+        R_ASS5 --> R_ASS6["Then that: the distance\nconfirms your original assumption"]
+        R_ASS6 --> R_ASS7["Then that: a self-fulfilling\nprophecy completes itself"]
+        R_ASS7 --> R_ASS8(("You lose a relationship\nto a story that was\nnever checked"))
+
+        RELATIONAL -->|Ask with genuine curiosity| R_ASK["Then: you feel vulnerable\nbut open a real channel"]
+        R_ASK --> R_ASK2["Then that: they get to\nexplain their actual experience"]
+        R_ASK2 --> R_ASK3["Then that: you discover\nthe gap between your story\nand their reality"]
+        R_ASK3 --> R_ASK4["Then that: the conversation\nbecomes about understanding,\nnot defending"]
+        R_ASK4 --> R_ASK5["Then that: both people\nfeel seen"]
+        R_ASK5 --> R_ASK6["Then that: the relationship\ndevelops a repair mechanism"]
+        R_ASK6 --> R_ASK7(("The relationship gains\nimmunity to misunderstanding"))
+    end
+
+    %% ═══════════════════════════════════════════════════════
+    %% PHILOSOPHICAL
+    %% ═══════════════════════════════════════════════════════
+    subgraph PHILOSOPHICAL_DOMAIN ["Philosophical"]
+        direction TB
+        PHILOSOPHICAL{"If you truly can't see\nahead of yourself —\nis foresight impossible\nor trainable?"}
+
+        PHILOSOPHICAL -->|Foresight is impossible| PH_IMP["Then: the future is fundamentally\nunknowable before it arrives"]
+        PH_IMP --> PH_IMP2["Then that: planning is\nan illusion of control"]
+        PH_IMP2 --> PH_IMP3["Then that: the only honest\nstance is radical presence"]
+        PH_IMP3 --> PH_IMP4["Then that: you stop\ntrying to predict"]
+        PH_IMP4 --> PH_IMP5["Then that: you become\nmore adaptive, less anxious"]
+        PH_IMP5 --> PH_IMP6["Then that: paradoxically,\nreleasing the need to see ahead\nmakes you better at responding\nto what comes"]
+        PH_IMP6 --> PH_IMP7(("Accepting blindness\nbecomes its own\nform of sight"))
+
+        PHILOSOPHICAL -->|Foresight is trainable| PH_TRAIN["Then: the future isn't visible\nbut its patterns are"]
+        PH_TRAIN --> PH_TR2["Then that: consequences\nhave signatures you can learn"]
+        PH_TR2 --> PH_TR3["Then that: every past decision\nis training data"]
+        PH_TR3 --> PH_TR4["Then that: you build\ninternal models of cause and effect"]
+        PH_TR4 --> PH_TR5["Then that: you start\nrecognizing decision shapes\nbefore outcomes arrive"]
+        PH_TR5 --> PH_TR6["Then that: you can't see\nTHE future, but you can see\nFUTURES — plural, probabilistic"]
+        PH_TR6 --> PH_TR7["Then that: wisdom isn't\nprediction — it's expanded\nperipheral vision"]
+        PH_TR7 --> PH_TR8(("You learn to see ahead\nnot by knowing the answer\nbut by knowing\nthe shape of the question"))
+    end
+
+    %% ═══════════════════════════════════════════════════════
+    %% CREATIVE / GENERATIVE
+    %% ═══════════════════════════════════════════════════════
+    subgraph CREATIVE_DOMAIN ["Creative / Generative"]
+        direction TB
+        CREATIVE{"If you have an idea\nbut can't see where it leads —\ndo you wait for clarity\nor start making?"}
+
+        CREATIVE -->|Wait for clarity| C_WAIT["Then: the idea stays safe\nbut theoretical"]
+        C_WAIT --> C_WAIT2["Then that: you research,\nplan, refine in your head"]
+        C_WAIT2 --> C_WAIT3["Then that: the idea\nbecomes precious, fragile"]
+        C_WAIT3 --> C_WAIT4["Then that: the gap between\nvision and execution\ngrows intimidating"]
+        C_WAIT4 --> C_WAIT5["Then that: eventually the idea\nfades or someone else builds it"]
+        C_WAIT5 --> C_WAIT6(("Perfectionism disguised\nas patience kills\nmore ideas than failure ever will"))
+
+        CREATIVE -->|Start making| C_MAKE["Then: the first version\nis rough and incomplete"]
+        C_MAKE --> C_MAKE2["Then that: the material\npushes back — reveals what\nyou didn't know you didn't know"]
+        C_MAKE2 --> C_MAKE3["Then that: the idea mutates\ninto something you couldn't\nhave imagined from the start"]
+        C_MAKE3 --> C_MAKE4["Then that: each iteration\nteaches you what the next one needs"]
+        C_MAKE4 --> C_MAKE5["Then that: the work\nbecomes a conversation\nbetween you and the thing"]
+        C_MAKE5 --> C_MAKE6["Then that: you discover\nthe destination by walking,\nnot by staring at the map"]
+        C_MAKE6 --> C_MAKE7(("Creation IS the foresight —\nthe act of making\nreveals what thinking cannot"))
+    end
+
+    %% ═══════════════════════════════════════════════════════
+    %% HEALTH / WELLBEING
+    %% ═══════════════════════════════════════════════════════
+    subgraph HEALTH_DOMAIN ["Health / Wellbeing"]
+        direction TB
+        HEALTH{"If your body sends\na warning signal —\ndo you override it\nor listen?"}
+
+        HEALTH -->|Override and push through| H_PUSH["Then: short-term productivity\ngoes up"]
+        H_PUSH --> H_PUSH2["Then that: the signal\ngets louder but you've\nlearned to ignore it"]
+        H_PUSH2 --> H_PUSH3["Then that: compensation patterns\ndevelop — caffeine, adrenaline,\nnumbness"]
+        H_PUSH3 --> H_PUSH4["Then that: the body stops\nwhispering and starts shouting —\nillness, injury, burnout"]
+        H_PUSH4 --> H_PUSH5["Then that: forced rest\ncosts more than chosen rest\never would have"]
+        H_PUSH5 --> H_PUSH6(("The body keeps score.\nWhat you refuse to feel now\nyou pay for later with interest"))
+
+        HEALTH -->|Listen and adjust| H_LISTEN["Then: short-term output\ndrops slightly"]
+        H_LISTEN --> H_LIST2["Then that: you learn\nyour body's early warning language"]
+        H_LIST2 --> H_LIST3["Then that: small corrections\nprevent large breakdowns"]
+        H_LIST3 --> H_LIST4["Then that: sustainable rhythms\nreplace boom-bust cycles"]
+        H_LIST4 --> H_LIST5["Then that: over months and years,\nconsistent capacity\noutperforms sporadic intensity"]
+        H_LIST5 --> H_LIST6(("Longevity is foresight\napplied to the body:\nsmall choices compound\ninto decades"))
+    end
+
+    %% ═══════════════════════════════════════════════════════
+    %% META — THE MAP ITSELF
+    %% ═══════════════════════════════════════════════════════
+    subgraph META_DOMAIN ["Meta — This Map Itself"]
+        direction TB
+        META{"If you can't see ahead —\nwhat happens when you\nbuild a map of consequences?"}
+
+        META -->|You use a foresight map| M_USE["Then: you externalize\nyour decision-making"]
+        M_USE --> M_USE2["Then that: patterns become\nvisible that were hidden\ninside your head"]
+        M_USE2 --> M_USE3["Then that: you see\nwhere paths converge —\nthe same mistakes repeat\nacross domains"]
+        M_USE3 --> M_USE4["Then that: you notice\nthe SHAPE of good decisions:\nthey share structure"]
+        M_USE4 --> M_USE5["Then that: you internalize\nthe map — it becomes intuition"]
+        M_USE5 --> M_USE6["Then that: you no longer\nneed the map because\nyou've become the map"]
+        M_USE6 --> M_USE7["Then that: you can see ahead —\nnot perfectly, but enough"]
+        M_USE7 --> M_LOOP(("The map dissolves\ninto the mapmaker.\nYou can't see ahead of yourself\n— until you can."))
+        M_LOOP -.->|"The loop closes"| ROOT
+    end
+
+    %% ═══════════════════════════════════════════════════════
+    %% STYLES
+    %% ═══════════════════════════════════════════════════════
+
+    %% Root
+    style ROOT fill:#6c5ce7,stroke:#a29bfe,stroke-width:3px,color:#fff
+
+    %% Decision diamonds
+    style PERSONAL fill:#e17055,stroke:#fab1a0,stroke-width:2px,color:#fff
+    style BUSINESS fill:#0984e3,stroke:#74b9ff,stroke-width:2px,color:#fff
+    style RELATIONAL fill:#00b894,stroke:#55efc4,stroke-width:2px,color:#fff
+    style PHILOSOPHICAL fill:#fdcb6e,stroke:#ffeaa7,stroke-width:2px,color:#2d3436
+    style CREATIVE fill:#e84393,stroke:#fd79a8,stroke-width:2px,color:#fff
+    style HEALTH fill:#00cec9,stroke:#81ecec,stroke-width:2px,color:#fff
+    style META fill:#6c5ce7,stroke:#a29bfe,stroke-width:2px,color:#fff
+
+    %% Terminal nodes (circles)
+    style P_IMP7 fill:#d63031,stroke:#ff7675,stroke-width:2px,color:#fff
+    style P_PAU7 fill:#00b894,stroke:#55efc4,stroke-width:2px,color:#fff
+    style B_FAST7 fill:#d63031,stroke:#ff7675,stroke-width:2px,color:#fff
+    style B_MAP7 fill:#00b894,stroke:#55efc4,stroke-width:2px,color:#fff
+    style R_ASS8 fill:#d63031,stroke:#ff7675,stroke-width:2px,color:#fff
+    style R_ASK7 fill:#00b894,stroke:#55efc4,stroke-width:2px,color:#fff
+    style PH_IMP7 fill:#fdcb6e,stroke:#ffeaa7,stroke-width:2px,color:#2d3436
+    style PH_TR8 fill:#fdcb6e,stroke:#ffeaa7,stroke-width:2px,color:#2d3436
+    style C_WAIT6 fill:#d63031,stroke:#ff7675,stroke-width:2px,color:#fff
+    style C_MAKE7 fill:#00b894,stroke:#55efc4,stroke-width:2px,color:#fff
+    style H_PUSH6 fill:#d63031,stroke:#ff7675,stroke-width:2px,color:#fff
+    style H_LIST6 fill:#00b894,stroke:#55efc4,stroke-width:2px,color:#fff
+    style M_LOOP fill:#6c5ce7,stroke:#a29bfe,stroke-width:3px,color:#fff
+
+    %% Subgraph styles
+    style PERSONAL_DOMAIN fill:#2d3436,stroke:#e17055,stroke-width:2px,color:#dfe6e9
+    style BUSINESS_DOMAIN fill:#2d3436,stroke:#0984e3,stroke-width:2px,color:#dfe6e9
+    style RELATIONAL_DOMAIN fill:#2d3436,stroke:#00b894,stroke-width:2px,color:#dfe6e9
+    style PHILOSOPHICAL_DOMAIN fill:#2d3436,stroke:#fdcb6e,stroke-width:2px,color:#dfe6e9
+    style CREATIVE_DOMAIN fill:#2d3436,stroke:#e84393,stroke-width:2px,color:#dfe6e9
+    style HEALTH_DOMAIN fill:#2d3436,stroke:#00cec9,stroke-width:2px,color:#dfe6e9
+    style META_DOMAIN fill:#2d3436,stroke:#6c5ce7,stroke-width:2px,color:#dfe6e9

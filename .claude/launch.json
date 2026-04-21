@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "see-ahead-map",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "7332", "--directory", "."],
+      "port": 7332
+    },
+    {
+      "name": "see-ahead-setup",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["emergency-bot/form/server.py"],
+      "port": 7331
+    }
+  ]
+}

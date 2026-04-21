@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx -y @mermaid-js/mermaid-cli mmdc -i see-ahead.mmd -o see-ahead-test.svg)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(curl -s http://localhost:7331/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:7332/see-ahead-map.html)",
+      "Bash(curl -s https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js)",
+      "Bash(curl -s https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js)"
+    ]
+  }
+}

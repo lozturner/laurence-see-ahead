@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>See Ahead — Setup</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232635;
+    --border: #2e3250;
+    --accent: #6c5ce7;
+    --accent2: #a29bfe;
+    --green: #00b894;
+    --red: #d63031;
+    --amber: #fdcb6e;
+    --text: #e0e3f0;
+    --muted: #7b82a8;
+    --radius: 10px;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent2);
+    letter-spacing: -0.3px;
+  }
+
+  header .pill {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 32px;
+  }
+
+  .tab {
+    padding: 12px 20px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+  .main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 18px;
+  }
+
+  label:first-child { margin-top: 0; }
+
+  label .hint {
+    font-weight: 400;
+    color: #555a7a;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="date"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    resize: vertical;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  select option { background: var(--surface2); }
+
+  textarea { min-height: 80px; }
+
+  .repeater { margin-top: 8px; }
+
+  .repeater-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .repeater-item input,
+  .repeater-item textarea {
+    flex: 1;
+  }
+
+  .repeater-pair {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+
+  .repeater-pair label {
+    margin-top: 10px;
+    color: #555a7a;
+  }
+
+  .repeater-pair label:first-child { margin-top: 0; }
+
+  .btn-add {
+    background: none;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 4px;
+    transition: all 0.15s;
+  }
+
+  .btn-add:hover {
+    border-color: var(--accent);
+    color: var(--accent2);
+  }
+
+  .btn-remove {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    line-height: 1;
+    margin-top: 2px;
+    transition: all 0.15s;
+  }
+
+  .btn-remove:hover { border-color: var(--red); color: var(--red); }
+
+  .actions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #7d6ff0; }
+  .btn-primary:disabled { background: var(--border); color: var(--muted); cursor: default; }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .toast {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; }
+  .toast.success { background: var(--green); color: #fff; }
+  .toast.error { background: var(--red); color: #fff; }
+
+  .status-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .status-chip {
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-chip.active-chip { background: var(--green); color: #fff; }
+  .status-chip.upcoming-chip { background: var(--amber); color: #1a1d27; }
+  .status-chip.resolved-chip { background: var(--surface2); color: var(--muted); border-color: var(--border); }
+  .status-chip.selected { box-shadow: 0 0 0 2px var(--accent2); }
+
+  .situation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .situation-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .situation-card:hover { border-color: var(--accent); }
+
+  .situation-card-name { font-weight: 600; font-size: 14px; }
+  .situation-card-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .new-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.15s;
+  }
+
+  .new-btn:hover { background: #7d6ff0; }
+
+  .back-link {
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    transition: color 0.15s;
+  }
+
+  .back-link:hover { color: var(--accent2); }
+
+  #situation-editor { display: none; }
+  #situation-list-view { display: block; }
+
+  .password-wrap {
+    position: relative;
+  }
+
+  .password-wrap input { padding-right: 44px; }
+
+  .toggle-vis {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .toggle-vis:hover { color: var(--accent2); }
+
+  .setup-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-content { flex: 1; }
+  .step-content strong { font-size: 14px; display: block; margin-bottom: 3px; }
+  .step-content span { font-size: 13px; color: var(--muted); }
+
+  code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>See Ahead</h1>
+  <span class="pill">Setup</span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('config')">Bot Config</div>
+  <div class="tab" onclick="switchTab('situations')">Situations</div>
+  <div class="tab" onclick="switchTab('howto')">How to Run</div>
+</div>
+
+<div class="main">
+
+  <!-- ── CONFIG TAB ── -->
+  <div id="tab-config" class="panel active">
+    <div class="section">
+      <div class="section-title">API Keys &amp; Tokens</div>
+
+      <label>Telegram Bot Token <span class="hint">From @BotFather on Telegram</span></label>
+      <div class="password-wrap">
+        <input type="password" id="telegram_token" placeholder="123456789:AAF...">
+        <button class="toggle-vis" onclick="toggleVis('telegram_token')">👁</button>
+      </div>
+
+      <label>Your Telegram User ID <span class="hint">From @userinfobot on Telegram</span></label>
+      <input type="text" id="telegram_id" placeholder="e.g. 123456789">
+
+      <label>Anthropic API Key <span class="hint">From console.anthropic.com</span></label>
+      <div class="password-wrap">
+        <input type="password" id="anthropic_key" placeholder="sk-ant-...">
+        <button class="toggle-vis" onclick="toggleVis('anthropic_key')">👁</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Quick Check</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;">
+        Once saved, copy <code>.env.example</code> to <code>.env</code> in the <code>emergency-bot/</code> folder —
+        or use the "Save Config" button below, which writes it directly.
+      </p>
+    </div>
+  </div>
+
+  <!-- ── SITUATIONS TAB ── -->
+  <div id="tab-situations" class="panel">
+
+    <div id="situation-list-view">
+      <div class="section">
+        <div class="section-title">Your Situations</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.7;">
+          Each situation is a file the Emergency Mode bot reads every time you message it.
+          Fill in the real details — the more specific, the better the bot's responses.
+        </p>
+        <div class="situation-list" id="situation-list"></div>
+        <button class="new-btn" onclick="newSituation()">+ Add New Situation</button>
+      </div>
+    </div>
+
+    <div id="situation-editor">
+      <span class="back-link" onclick="backToList()">← Back to situations</span>
+
+      <div class="section">
+        <div class="section-title">Situation Details</div>
+
+        <label>Situation Type <span class="hint">What is this situation?</span></label>
+        <select id="sit_type" onchange="updateFilename()">
+          <option value="Family Court">Family Court</option>
+          <option value="Social Worker">Social Worker</option>
+          <option value="Solicitor">Solicitor</option>
+          <option value="School / Teacher">School / Teacher</option>
+          <option value="Medical / Health Authority">Medical / Health Authority</option>
+          <option value="Employer / Manager">Employer / Manager</option>
+          <option value="Financial">Financial</option>
+          <option value="Landlord / Housing">Landlord / Housing</option>
+          <option value="Ex-Partner">Ex-Partner</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <label>Status</label>
+        <div class="status-row">
+          <div class="status-chip active-chip selected" onclick="selectStatus(this, 'Active')">Active</div>
+          <div class="status-chip upcoming-chip" onclick="selectStatus(this, 'Upcoming')">Upcoming</div>
+          <div class="status-chip resolved-chip" onclick="selectStatus(this, 'Resolved')">Resolved</div>
+        </div>
+        <input type="hidden" id="sit_status" value="Active">
+
+        <label>Next Key Date</label>
+        <input type="date" id="sit_date">
+
+        <label>Parties Involved <span class="hint">Names, roles</span></label>
+        <input type="text" id="sit_parties" placeholder="e.g. Solicitor Jane Smith, CAFCASS officer, ex-partner">
+
+        <input type="hidden" id="sit_filename">
+      </div>
+
+      <div class="section">
+        <div class="section-title">Your Position</div>
+
+        <label>What you're entitled to</label>
+        <textarea id="sit_entitled" placeholder="e.g. 48 hours to respond in writing, equal contact time, right to see reports before hearings"></textarea>
+
+        <label>What's been agreed previously</label>
+        <textarea id="sit_agreed" placeholder="e.g. Wednesday and alternate weekends, all communication in writing"></textarea>
+
+        <label>What you're asking for</label>
+        <textarea id="sit_asking" placeholder="e.g. Consistent schedule, advance notice of changes, written agenda before meetings"></textarea>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Their Pressure Tactics</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">What do they do to wrong-foot you?</p>
+        <div class="repeater" id="tactics-list"></div>
+        <button class="btn-add" onclick="addTactic()">+ Add tactic</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Where You've Been Caught Out Before</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Patterns — what have you agreed to under pressure that you shouldn't have?</p>
+        <div class="repeater" id="patterns-list"></div>
+        <button class="btn-add" onclick="addPattern()">+ Add pattern</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Pre-Loaded Emergency Responses</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">If they do X — you say this exact sentence.</p>
+        <div id="responses-list"></div>
+        <button class="btn-add" onclick="addResponse()">+ Add response</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Additional Notes</div>
+        <textarea id="sit_notes" placeholder="Anything else the bot should know about this situation…" style="min-height:100px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HOW TO RUN TAB ── -->
+  <div id="tab-howto" class="panel">
+    <div class="section">
+      <div class="section-title">Getting Started</div>
+      <div class="setup-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Fill in Bot Config tab</strong>
+            <span>Get your Telegram bot token from <code>@BotFather</code>, your user ID from <code>@userinfobot</code>, and your Anthropic API key from <code>console.anthropic.com</code>. Hit Save Config.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Add your situations</strong>
+            <span>Go to the Situations tab. Add your real family court details, any third-party authorities you're dealing with. The more specific, the sharper the bot's responses.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Install dependencies</strong>
+            <span>Open a terminal in the <code>emergency-bot/</code> folder and run: <code>pip install -r requirements.txt</code></span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Start the bot</strong>
+            <span>Run: <code>python bot.py</code> — keep the terminal open. The bot is now live on Telegram.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>Test it</strong>
+            <span>Open Telegram, find your bot, send <code>/start</code>. Then send a test pressure scenario: <em>"They're pushing me to agree to something"</em> — it should reply with one move.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Using Emergency Mode</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.8;">
+        Message the bot in plain language. Tell it what's happening right now.<br>
+        It gives you <strong>one move</strong>. Read it. Do it. Stay grounded.<br><br>
+        <code>/start</code> — activate the bot<br>
+        <code>/clear</code> — reset conversation context<br>
+        Text message — get your one move<br><br>
+        Every interaction is logged in <code>emergency-bot/logs/</code> for later replay.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" id="save-btn" onclick="save()">Save Config</button>
+  <button class="btn btn-secondary" onclick="loadExisting()">Load Existing</button>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const API = 'http://localhost:7331';
+
+let currentSituation = null;
+let statusValue = 'Active';
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const names = ['config','situations','howto'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+
+  const btn = document.getElementById('save-btn');
+  if (name === 'config') { btn.textContent = 'Save Config'; btn.style.display = ''; }
+  else if (name === 'situations') { btn.textContent = 'Save Situation'; btn.style.display = ''; }
+  else { btn.style.display = 'none'; }
+}
+
+function toggleVis(id) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function selectStatus(el, val) {
+  document.querySelectorAll('.status-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  statusValue = val;
+  document.getElementById('sit_status').value = val;
+}
+
+function updateFilename() {
+  const type = document.getElementById('sit_type').value;
+  const slug = type.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  if (!currentSituation) {
+    document.getElementById('sit_filename').value = slug;
+  }
+}
+
+// ── Repeater helpers ──
+
+function addTactic(value='') {
+  const list = document.getElementById('tactics-list');
+  const div = document.createElement('div');
+  div.className = 'repeater-item';
+  div.innerHTML = `<input type="text" placeholder="e.g. Rapid-fire questions to stop you thinking" value="${esc(value)}">
+    <button class="btn-remove" onclick="this.parentNode.remove()">✕</button>`;
+  list.appendChild(div);
+}
+
+function addPattern(value='') {
+  const list = document.getElementById('patterns-list');
+  const div = document.createElement('div');
+  div.className = 'repeater-item';
+  div.innerHTML = `<input type="text" placeholder="e.g. Agreed to a timeline that was too tight because I couldn't gauge time" value="${esc(value)}">
+    <button class="btn-remove" onclick="this.parentNode.remove()">✕</button>`;
+  list.appendChild(div);
+}
+
+function addResponse(trigger='', response='') {
+  const list = document.getElementById('responses-list');
+  const div = document.createElement('div');
+  div.className = 'repeater-pair';
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Response</span>
+      <button class="btn-remove" onclick="this.closest('.repeater-pair').remove()">✕</button>
+    </div>
+    <label>If they...</label>
+    <input type="text" class="resp-trigger" placeholder="e.g. push for immediate agreement" value="${esc(trigger)}">
+    <label>You say exactly...</label>
+    <textarea class="resp-response" placeholder="e.g. I'll confirm by email tomorrow. I need 48 hours.">${esc(response)}</textarea>`;
+  list.appendChild(div);
+}
+
+function esc(s) { return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function getRepeaterValues(listId) {
+  return [...document.querySelectorAll(`#${listId} input[type="text"]`)].map(i => i.value).filter(Boolean);
+}
+
+function getResponses() {
+  return [...document.querySelectorAll('#responses-list .repeater-pair')].map(p => ({
+    trigger: p.querySelector('.resp-trigger').value,
+    response: p.querySelector('.resp-response').value
+  })).filter(r => r.trigger || r.response);
+}
+
+// ── Situation list ──
+
+let situations = [];
+
+function renderSituationList() {
+  const list = document.getElementById('situation-list');
+  if (situations.length === 0) {
+    list.innerHTML = '<p style="font-size:13px;color:var(--muted);margin-bottom:16px;">No situations added yet.</p>';
+    return;
+  }
+  list.innerHTML = situations.map((s, i) => `
+    <div class="situation-card" onclick="editSituation(${i})">
+      <div>
+        <div class="situation-card-name">${s.type || 'Situation'}</div>
+        <div class="situation-card-meta">${s.filename} · ${s.status || 'Active'}</div>
+      </div>
+      <span style="color:var(--muted);font-size:18px;">›</span>
+    </div>`).join('');
+}
+
+function newSituation() {
+  currentSituation = null;
+  clearEditor();
+  addTactic(); addPattern(); addResponse();
+  showEditor();
+}
+
+function editSituation(i) {
+  currentSituation = i;
+  const s = situations[i];
+  document.getElementById('sit_type').value = s.type || 'Family Court';
+  document.getElementById('sit_status').value = s.status || 'Active';
+  statusValue = s.status || 'Active';
+  document.querySelectorAll('.status-chip').forEach(c => {
+    c.classList.toggle('selected', c.textContent.trim() === statusValue);
+  });
+  document.getElementById('sit_date').value = s.next_date || '';
+  document.getElementById('sit_parties').value = s.parties || '';
+  document.getElementById('sit_entitled').value = s.entitled_to || '';
+  document.getElementById('sit_agreed').value = s.previously_agreed || '';
+  document.getElementById('sit_asking').value = s.asking_for || '';
+  document.getElementById('sit_notes').value = s.notes || '';
+  document.getElementById('sit_filename').value = s.filename || '';
+  clearRepeaters();
+  (s.pressure_tactics||[]).forEach(v => addTactic(v));
+  (s.caught_out_patterns||[]).forEach(v => addPattern(v));
+  (s.emergency_responses||[]).forEach(r => addResponse(r.trigger, r.response));
+  if (!document.querySelector('#tactics-list .repeater-item')) addTactic();
+  if (!document.querySelector('#patterns-list .repeater-item')) addPattern();
+  if (!document.querySelector('#responses-list .repeater-pair')) addResponse();
+  showEditor();
+}
+
+function clearEditor() {
+  ['sit_type','sit_date','sit_parties','sit_entitled','sit_agreed','sit_asking','sit_notes','sit_filename'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = el.tagName === 'SELECT' ? el.options[0].value : '';
+  });
+  statusValue = 'Active';
+  document.getElementById('sit_status').value = 'Active';
+  document.querySelectorAll('.status-chip').forEach(c => c.classList.toggle('selected', c.textContent.trim() === 'Active'));
+  clearRepeaters();
+  updateFilename();
+}
+
+function clearRepeaters() {
+  ['tactics-list','patterns-list','responses-list'].forEach(id => {
+    document.getElementById(id).innerHTML = '';
+  });
+}
+
+function showEditor() {
+  document.getElementById('situation-list-view').style.display = 'none';
+  document.getElementById('situation-editor').style.display = 'block';
+  document.getElementById('save-btn').textContent = 'Save Situation';
+}
+
+function backToList() {
+  document.getElementById('situation-list-view').style.display = 'block';
+  document.getElementById('situation-editor').style.display = 'none';
+}
+
+// ── Save & Load ──
+
+async function save() {
+  const activeTab = document.querySelector('.tab.active').textContent.trim().toLowerCase();
+
+  if (activeTab === 'bot config') {
+    await saveConfig();
+  } else if (activeTab === 'situations') {
+    if (document.getElementById('situation-editor').style.display !== 'none') {
+      await saveSituation();
+    }
+  }
+}
+
+async function saveConfig() {
+  const data = {
+    action: 'save_env',
+    telegram_token: document.getElementById('telegram_token').value,
+    telegram_id: document.getElementById('telegram_id').value,
+    anthropic_key: document.getElementById('anthropic_key').value,
+  };
+  try {
+    const r = await fetch(`${API}/`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    const j = await r.json();
+    if (j.ok) showToast('.env saved ✓');
+    else showToast(j.error || 'Error', 'error');
+  } catch(e) { showToast('Server not reachable', 'error'); }
+}
+
+async function saveSituation() {
+  const data = {
+    action: 'save_situation',
+    type: document.getElementById('sit_type').value,
+    status: statusValue,
+    next_date: document.getElementById('sit_date').value,
+    parties: document.getElementById('sit_parties').value,
+    entitled_to: document.getElementById('sit_entitled').value,
+    previously_agreed: document.getElementById('sit_agreed').value,
+    asking_for: document.getElementById('sit_asking').value,
+    notes: document.getElementById('sit_notes').value,
+    filename: document.getElementById('sit_filename').value || undefined,
+    pressure_tactics: getRepeaterValues('tactics-list'),
+    caught_out_patterns: getRepeaterValues('patterns-list'),
+    emergency_responses: getResponses(),
+  };
+  try {
+    const r = await fetch(`${API}/`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    const j = await r.json();
+    if (j.ok) {
+      showToast(j.message + ' ✓');
+      if (currentSituation !== null) {
+        situations[currentSituation] = { ...data, filename: j.filename };
+      } else {
+        situations.push({ ...data, filename: j.filename });
+      }
+      renderSituationList();
+      backToList();
+    } else { showToast(j.error || 'Error', 'error'); }
+  } catch(e) { showToast('Server not reachable', 'error'); }
+}
+
+async function loadExisting() {
+  try {
+    const r = await fetch(`${API}/`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({action:'load_existing'}) });
+    const j = await r.json();
+    // Load env
+    if (j.env) {
+      if (j.env.TELEGRAM_BOT_TOKEN) document.getElementById('telegram_token').value = j.env.TELEGRAM_BOT_TOKEN;
+      if (j.env.ANTHROPIC_API_KEY) document.getElementById('anthropic_key').value = j.env.ANTHROPIC_API_KEY;
+      if (j.env.LAURENCE_TELEGRAM_ID) document.getElementById('telegram_id').value = j.env.LAURENCE_TELEGRAM_ID;
+    }
+    // Load situations metadata
+    situations = (j.files || []).map(f => ({ filename: f.filename, type: f.filename.replace('.md','').replace(/-/g,' '), status: 'Active' }));
+    renderSituationList();
+    showToast('Loaded ✓');
+  } catch(e) { showToast('Could not load — server may not be running', 'error'); }
+}
+
+// Init
+updateFilename();
+renderSituationList();
+</script>
+</body>
+</html>
